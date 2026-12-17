@@ -1,0 +1,649 @@
+<!-- ... existing code ... -->
+    <!-- 右上角：紧凑图标按钮（单人局自动显示暂停与2倍速，联机隐藏） -->
+    <div class="flex items-center gap-1.5 pointer-events-auto">
+      <button id="btnPause" title="暂停 / 继续" class="hidden hud-glass w-9 h-9 rounded-full flex items-center justify-center text-sm text-amber-100 active:scale-95 transition">⏸</button>
+      <button id="btnSpeed" title="切换 1x / 2x 节奏" class="hidden hud-glass w-9 h-9 rounded-full flex items-center justify-center text-xs font-black text-amber-200 active:scale-95 transition">1x</button>
+      <button id="btnFocus" title="聚焦己阵 / 全景切换" class="hud-glass w-9 h-9 rounded-full flex items-center justify-center text-base text-amber-100 active:scale-95 transition">🎯</button>
+      <button id="btnAudio" title="音效开关" class="hud-glass w-9 h-9 rounded-full flex items-center justify-center text-base text-amber-100 active:scale-95 transition">🔊</button>
+      <button id="btnMenu" title="菜单与重开" class="hud-glass w-9 h-9 rounded-full flex items-center justify-center text-base text-amber-100 active:scale-95 transition">☰</button>
+    </div>
+  </header>
+
+  <!-- 联机阵亡观战横幅（仅观战模式显示） -->
+  <div id="spectateBanner" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-30 hud-glass rounded-full px-4 py-1.5 text-xs font-bold text-amber-200 flex items-center gap-2 pointer-events-auto">
+    <span>👁️ 观战模式中 · 自由缩放查看天下大势</span>
+  </div>
+<!-- ... existing code ... -->
+    <div id="tabRules" class="hidden space-y-1.5 overflow-y-auto no-scrollbar text-[11px] text-amber-100/85 leading-relaxed">
+      <div>• <b>全缩放自由操控</b>：按住己城（或缩小后的<b>整州徽章</b>）拖动出兵/串联；双击己城<b>汇兵</b>，双击敌城<b>多路合围</b>（≥2路破防-25%）；精准轻点在途兵团<b>召回</b>。</div>
+      <div>• <b>自动输兵（汉代驰道）</b>：点己城 <b>🔗 自动输兵</b> 再点前线城，自动铺通驰道并秒发首班车！安全中转城自动接力输往前线；短按 <b>✂️ 断线</b> 断外发线，<b>长按/右键</b> 一键清空所有上游来线。</div>
+      <div>• <b>唯一 4 级首都与迁都</b>：3级城花110 EP立为唯一4级首都（免疫策反与暗度陈仓直连）；已有首都时可花80 EP<b>迁都</b>（45s冷却）。首都沦陷后，按驻军与敌距加权触发<b>倒戈/叛变/动摇</b>！</div>
+      <div>• <b>渡口浮桥与山道</b>：跨江河攻城半渡折损 15%（吴/急行军仅 7%）；占领渡口两岸自动建<b>木质浮桥</b>，此后过江零损不减速。暗褐色虚线为崎岖山道（移速-30%）。</div>
+    </div>
+  </aside>
+
+  <!-- 城池原地极简操作气泡 -->
+  <div id="cityBubble" class="hidden fixed z-30 -translate-x-1/2 -translate-y-full pointer-events-auto pop-in">
+    <div class="hud-glass rounded-2xl px-2 py-1.5 flex items-center gap-1.5 whitespace-nowrap">
+      <div id="bubbleOwnBtns" class="flex items-center gap-1.5">
+        <button id="btnBubbleUpgrade" class="px-2.5 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs active:scale-95 transition">⬆ 升2级</button>
+        <button id="btnBubbleRoad" class="px-2.5 py-1 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs active:scale-95 transition">🔗 自动输兵</button>
+        <button id="btnBubbleCutRoad" title="短按断外发，长按/右键清上游" class="hidden px-2 py-1 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white font-black text-xs active:scale-95 transition">✂️ 断线</button>
+        <span id="bubbleEquipTag" class="hidden px-1.5 py-0.5 rounded-lg bg-emerald-500/25 text-emerald-300 text-[10px] font-bold">🏹箭楼</span>
+      </div>
+      <div id="bubbleEnemyBtns" class="hidden flex items-center gap-1.5">
+        <button id="btnBubblePing" class="px-2.5 py-1 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-black text-xs active:scale-95 transition">⚔️ 集火</button>
+      </div>
+    </div>
+  </div>
+<!-- ... existing code ... -->
+        <!-- AI 难度 -->
+        <div id="aiDiffRow" class="flex items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-400 font-bold shrink-0">AI 难度</span>
+          <div class="grid grid-cols-3 gap-1.5 flex-1">
+            <button data-ai="easy" class="seg-btn ai-opt py-1 rounded-lg bg-slate-800/80 border border-slate-700 font-bold">新手</button>
+            <button data-ai="normal" class="seg-btn ai-opt active py-1 rounded-lg bg-slate-800/80 border border-slate-700 font-bold">标准</button>
+            <button data-ai="hard" class="seg-btn ai-opt py-1 rounded-lg bg-slate-800/80 border border-slate-700 font-bold">枭雄</button>
+          </div>
+        </div>
+
+        <!-- 大厅轻量征战印记（仅大厅显示，局内零新增） -->
+        <div id="campaignSealBar" class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-950/55 border border-amber-400/20 text-[11px]">
+          <span class="text-slate-400 font-bold">🏅 征战印记</span>
+          <span id="campaignSealText" class="text-amber-300 font-bold">尚未通关此剧本难度</span>
+        </div>
+
+        <!-- 好友联机面板（仅选联机时展开） -->
+<!-- ... existing code ... -->
+  <!-- 联机阵亡观战选择弹窗 -->
+  <div id="elimModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="hud-glass rounded-3xl w-full max-w-xs p-5 text-center text-slate-100 pop-in">
+      <div class="serif text-2xl font-black text-rose-400">🏳️ 势力覆灭</div>
+      <p class="text-xs text-slate-300 mt-1.5">你的所有城池已失守，可进入上帝视角观战至终局。</p>
+      <div class="grid grid-cols-2 gap-2 mt-4">
+        <button id="btnElimLobby" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">返回大厅</button>
+        <button id="btnElimSpectate" class="py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs">👁️ 观战</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+<!-- ... existing code ... -->
+    // 16 张汉代锦囊（支持拖拽预览圈与防前40秒高费翻盘卡保护）
+    const CARDS = {
+      zhengbing: { id: 'zhengbing', name: '紧急征兵', icon: '🪖', ep: 28, type: 'ownCity', weight: 14, desc: '己城+40兵(可超限150%)' },
+      yaosai:    { id: 'yaosai',    name: '要塞化',   icon: '🏰', ep: 32, type: 'ownCity', weight: 12, desc: '己城10s防+50%不停产' },
+      jianlou:   { id: 'jianlou',   name: '连弩箭楼', icon: '🏹', ep: 36, type: 'ownCity', weight: 10, desc: '装备:攻城敌军先损15%' },
+      tuntian:   { id: 'tuntian',   name: '屯田大营', icon: '🏕️', ep: 30, type: 'ownCity', weight: 11, desc: '装备:该城产兵+25%上限-15' },
+      panluan:   { id: 'panluan',   name: '煽动叛乱', icon: '🔥', ep: 42, type: 'enemyCity', weight: 10, desc: '敌城-25%兵并停产5s' },
+      wenyi:     { id: 'wenyi',     name: '瘟疫封锁', icon: '☣️', ep: 38, type: 'enemyCity', weight: 9,  desc: '敌城8s产兵-60%出兵慢' },
+      andu:      { id: 'andu',      name: '暗度陈仓', icon: '🕳️', ep: 55, type: 'anyCity', weight: 6, lateOnly: true, desc: '选非首都城1.5s预警直连偷家' },
+      cefan:     { id: 'cefan',     name: '策反',     icon: '🎭', ep: 65, type: 'enemyNonCap', weight: 5, lateOnly: true, desc: '非首都<25变中立,否则减半' },
+      dongyuan:  { id: 'dongyuan',  name: '全民动员', icon: '📯', ep: 34, type: 'global', weight: 12, desc: '全城产兵+30%持续10s' },
+      jixing:    { id: 'jixing',    name: '急行军',   icon: '🐎', ep: 28, type: 'global', weight: 13, desc: '全军移速+50%渡河损减半8s' },
+      tiebi:     { id: 'tiebi',     name: '铁壁防线', icon: '🛡️', ep: 38, type: 'global', weight: 10, desc: '全城防御+25%持续10s' },
+      beishui:   { id: 'beishui',   name: '背水一战', icon: '🩸', ep: 50, type: 'global', weight: 5, lateOnly: true, underdogOnly: true, desc: '垫底可用:全城+20兵产兵+100%' },
+      duanliang: { id: 'duanliang', name: '断粮',     icon: '🌾', ep: 42, type: 'enemyPlayer', weight: 9, desc: '对手全城产兵-40%持续8s' },
+      dongjie:   { id: 'dongjie',   name: '冻结令',   icon: '❄️', ep: 44, type: 'enemyPlayer', weight: 8, desc: '对手在途兵力减速70%持续5s' },
+      lueduo:    { id: 'lueduo',    name: '税收掠夺', icon: '💰', ep: 30, type: 'enemyPlayer', weight: 10, desc: '夺取对手30 EP(己得15)' },
+      ganrao:    { id: 'ganrao',    name: '通信干扰', icon: '🌫️', ep: 36, type: 'enemyPlayer', weight: 9, desc: '对手8s兵力乱码且移速-25%' }
+    };
+    const CARD_LIST = Object.values(CARDS);
+<!-- ... existing code ... -->
+    // -------------------------------------------------------------------------
+    // 3. Web Audio API 零依赖古风五声音阶 BGM + 动态战鼓合成音效
+    // -------------------------------------------------------------------------
+    const SFX = {
+      ctx: null, enabled: true, bgmTimer: null, drumTimer: null, noteIdx: 0, drumStep: 0, tension: 0,
+      scale: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33],
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        if (this.enabled && !this.bgmTimer && this.ctx && this.ctx.state === 'running') this.startBGM();
+      },
+      toggle() {
+        this.enabled = !this.enabled;
+        document.getElementById('btnAudio').textContent = this.enabled ? '🔊' : '🔇';
+        if (this.enabled) { this.init(); this.play('click'); } else { this.stopBGM(); }
+      },
+      setTension(val) {
+        this.tension = Math.max(0, Math.min(1, val));
+      },
+      startBGM() {
+        if (this.bgmTimer || !this.enabled) return;
+        const tick = () => {
+          if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+          const now = this.ctx.currentTime, f = this.scale[this.noteIdx % this.scale.length];
+          const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(f, now);
+          const vol = 0.032 * (1 - this.tension * 0.35);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.exponentialRampToValueAtTime(Math.max(0.01, vol), now + 0.08);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 1.5);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(now); osc.stop(now + 1.55);
+          this.noteIdx = (this.noteIdx + (Math.random() < 0.7 ? 1 : 2)) % this.scale.length;
+        };
+        tick();
+        this.bgmTimer = setInterval(tick, 1150);
+
+        // 动态战鼓层（紧张度 > 0.15 时平滑叠入低沉战鼓与切分青铜鸣锣）
+        const drumTick = () => {
+          if (!this.enabled || !this.ctx || this.ctx.state !== 'running' || this.tension < 0.15) return;
+          const now = this.ctx.currentTime;
+          const step = this.drumStep++ % 8;
+          const strong = (step === 0 || step === 3 || step === 6);
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(strong ? 96 : 74, now);
+          o.frequency.exponentialRampToValueAtTime(36, now + 0.18);
+          const v = (strong ? 0.13 : 0.065) * this.tension;
+          g.gain.setValueAtTime(Math.max(0.001, v), now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(now); o.stop(now + 0.24);
+
+          if (step === 0 && this.tension > 0.65) {
+            const gong = this.ctx.createOscillator(), gg = this.ctx.createGain();
+            gong.type = 'sine'; gong.frequency.setValueAtTime(220, now);
+            gg.gain.setValueAtTime(0.035 * this.tension, now);
+            gg.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+            gong.connect(gg); gg.connect(this.ctx.destination);
+            gong.start(now); gong.stop(now + 0.58);
+          }
+        };
+        this.drumTimer = setInterval(drumTick, 280);
+      },
+      stopBGM() {
+        if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
+        if (this.drumTimer) { clearInterval(this.drumTimer); this.drumTimer = null; }
+      },
+      play(type) {
+<!-- ... existing code ... -->
+    // 交互 UI 状态
+    const ui = {
+      ratio: 0.5,
+      paused: false,
+      speedMul: 1,
+      spectating: false,
+      bubbleCityId: null,
+      tapDebounceTimer: null,
+      roadSourceId: null,       // 正在选目标铺设驰道的起点城（或州内代表城）
+      roadSourceProv: null,     // 若从整州徽章发起驰道
+      selectedCardIdx: null,
+      dragCardIdx: null,
+      dragCardPt: null,
+      dragCities: [],
+      dragPt: null,
+      downCityId: null,
+      downScreenPt: null,
+      hoverTargetId: null,
+      supplyHoldTimer: 0,
+      lastTapCityId: null,
+      lastTapTime: 0,
+      focusToggle: false
+    };
+
+    // 大厅征战印记（localStorage 持久化）
+    const SEAL_KEY = 'han13_campaign_seals_v1';
+    function loadSeals() {
+      try { return JSON.parse(localStorage.getItem(SEAL_KEY) || '{}'); } catch { return {}; }
+    }
+    function saveSeal(scen, diff, stars, elapsedSec) {
+      const seals = loadSeals();
+      const k = `${scen}_${diff}`;
+      const prev = seals[k];
+      if (!prev || stars > prev.stars || (stars === prev.stars && elapsedSec < prev.bestTime)) {
+        seals[k] = { stars: Math.max(stars, prev?.stars || 0), bestTime: Math.min(elapsedSec, prev?.bestTime || Infinity) };
+        try { localStorage.setItem(SEAL_KEY, JSON.stringify(seals)); } catch {}
+      }
+      renderCampaignSeals();
+    }
+    function renderCampaignSeals() {
+      const el = document.getElementById('campaignSealText');
+      if (!el) return;
+      const rec = loadSeals()[`${cfg.scenario}_${cfg.aiDiff}`];
+      if (!rec) { el.textContent = '尚未通关此剧本难度'; return; }
+      const mm = String(Math.floor(rec.bestTime / 60)).padStart(2, '0');
+      const ss = String(Math.floor(rec.bestTime % 60)).padStart(2, '0');
+      el.textContent = `${'★'.repeat(rec.stars)}${'☆'.repeat(3 - rec.stars)} · 最快 ${mm}:${ss}`;
+    }
+<!-- ... existing code ... -->
+          hand: [],
+          drawTimer: 12,
+          lastDrawnCard: null,
+          relocateCd: 0,
+          alive: true,
+          buffs: { dongyuan: 0, jixing: 0, tiebi: 0, duanliang: 0, dongjie: 0, ganrao: 0, beishuiBoost: 0, beishuiDebuff: 0 },
+          stats: { roadsBuilt: 0, riverWins: 0, encirclements: 0, cardsUsed: 0, capitalsTaken: 0 }
+        };
+      });
+
+      const cities = mapDef.cities.map(mc => ({
+        id: mc.id, name: mc.name, prov: mc.prov, x: mc.x, y: mc.y, tier: mc.tier,
+        owner: null, isCapital: false, troops: 14 + Math.floor(Math.random() * 10),
+        level: 1, hasArrowTower: false, hasTuntian: false,
+        yaosaiTimer: 0, panluanTimer: 0, wenyiTimer: 0, chaosTimer: 0,
+        overcapTimer: 0, underAttackTimer: 0,
+        recentAttackers: [], // [{fromId, time}] 用于多路合围检测
+        supplyTo: null,      // 汉代驰道目标城 ID
+        supplyTimer: 0
+      }));
+<!-- ... existing code ... -->
+      particles = []; floatTexts = []; captureWaves = []; cityBounce = {}; cityHitFlash = {};
+      localPlayerId = cfg.faction;
+      ui.paused = false; ui.speedMul = 1; ui.spectating = false;
+      document.getElementById('btnPause').classList.toggle('hidden', isOnline);
+      document.getElementById('btnSpeed').classList.toggle('hidden', isOnline);
+      document.getElementById('btnPause').textContent = '⏸';
+      document.getElementById('btnSpeed').textContent = '1x';
+      document.getElementById('spectateBanner').classList.add('hidden');
+      document.getElementById('elimModal').classList.add('hidden');
+      recordSnapshot();
+      focusMyCapital(true);
+      document.getElementById('topHud').classList.remove('hidden');
+      document.getElementById('bottomHud').classList.remove('hidden');
+      document.getElementById('lobbyModal').classList.add('hidden');
+      document.getElementById('resultModal').classList.add('hidden');
+      renderHand();
+      updateHUD();
+      showWarTicker('⚔️ 群雄起兵，逐鹿大汉十三州！');
+      SFX.play('drum');
+    }
+<!-- ... existing code ... -->
+    function getCityCap(c) {
+      const lvBonus = c.level === 2 ? 20 : c.level === 3 ? 40 : c.level === 4 ? 80 : 0;
+      const base = TIER_SPEC[c.tier].cap + lvBonus - (c.hasTuntian ? 15 : 0);
+      return Math.max(60, base + (c.owner ? getProvBonuses(c.owner).cap : 0));
+    }
+<!-- ... existing code ... -->
+    function getUpgradeCost(c) {
+      const raw = c.level === 1 ? 40 : c.level === 2 ? 75 : (hasCapital(c.owner) ? 80 : 110);
+      return c.owner === 'wei' ? Math.round(raw * 0.85) : raw; // 魏特性：升级/迁都省15% EP
+    }
+<!-- ... existing code ... -->
+      else if (act.type === 'CUT_ROAD') {
+        const c = game.cities[act.fromId];
+        if (c && c.owner === act.playerId) {
+          c.supplyTo = null;
+          if (act.playerId === localPlayerId) { SFX.play('click'); showToast('✂️ 已切断该城自动输兵'); }
+        }
+      }
+      else if (act.type === 'CUT_UPSTREAM') {
+        const target = game.cities[act.cityId];
+        if (!target || target.owner !== act.playerId) return;
+        let cleared = 0;
+        game.cities.forEach(c => {
+          if (c.owner === act.playerId && c.supplyTo === act.cityId) { c.supplyTo = null; cleared++; }
+        });
+        if (act.playerId === localPlayerId) {
+          SFX.play('click');
+          showToast(cleared > 0 ? `✂️ 已清除 ${cleared} 条指向【${target.name}】的上游驰道` : '该城暂无上游来线');
+        }
+      }
+      else if (act.type === 'UPGRADE') {
+        const c = game.cities[act.cityId];
+        if (!c || c.owner !== act.playerId || c.level >= 4) return;
+        const alreadyHasCap = hasCapital(act.playerId);
+        if (c.level === 3 && alreadyHasCap && p.relocateCd > 0) return;
+        const cost = getUpgradeCost(c);
+        if (p.ep < cost) return;
+        p.ep -= cost;
+        if (c.level === 3 && alreadyHasCap) {
+          // 迁都：旧首都降为3级，新3级城升为4级首都，触发45s冷却
+          const oldCap = game.cities.find(x => x.owner === act.playerId && x.level === 4 && x.isCapital);
+          if (oldCap) { oldCap.level = 3; oldCap.isCapital = false; }
+          c.level = 4; c.isCapital = true; p.relocateCd = 45;
+          cityBounce[c.id] = 0.28;
+          captureWaves.push({ x: c.x, y: c.y, r: 18, color: '#fbbf24', alpha: 1 });
+          addFloat(c.x, c.y - 38, '👑 迁都于此!', '#fde047');
+          showWarTicker(`👑 ${FACTIONS[act.playerId].name}国迁都【${c.name}】！`);
+          if (act.playerId === localPlayerId) SFX.play('capital');
+          return;
+        }
+        c.level++;
+        cityBounce[c.id] = 0.28;
+        if (c.level === 4) {
+          c.isCapital = true;
+          captureWaves.push({ x: c.x, y: c.y, r: 18, color: '#fbbf24', alpha: 1 });
+          addFloat(c.x, c.y - 38, '👑 立为首都!', '#fde047');
+          showWarTicker(`👑 ${FACTIONS[act.playerId].name}国定都【${c.name}】，建立 4 级帝国首都！`);
+          if (act.playerId === localPlayerId) SFX.play('capital');
+        } else {
+          addFloat(c.x, c.y - 34, `⬆ Lv.${c.level}`, '#fde047');
+          if (act.playerId === localPlayerId) SFX.play('capture');
+        }
+      }
+<!-- ... existing code ... -->
+      if (card.type === 'enemyCity' && (!tc || !tc.owner || isAlly(tc.owner, p.id))) return;
+      if (card.type === 'enemyNonCap' && (!tc || !tc.owner || isAlly(tc.owner, p.id) || tc.isCapital)) return;
+      if (card.type === 'anyCity' && (!tc || tc.owner === p.id)) return;
+      // 防偷家保护：【暗度陈仓】禁止直连敌方 4 级首都
+      if (cid === 'andu' && tc && tc.level === 4 && tc.isCapital) {
+        if (p.id === localPlayerId) showToast('🚫 暗度陈仓不可直连敌方4级首都！请先攻其周边城池');
+        return;
+      }
+<!-- ... existing code ... -->
+      } else if (cid === 'jianlou') {
+        tc.hasArrowTower = true;
+        tc.hasTuntian = false;
+        addFloat(tc.x, tc.y - 34, '🏹 连弩箭楼', '#38bdf8');
+      } else if (cid === 'tuntian') {
+        tc.hasTuntian = true;
+        tc.hasArrowTower = false;
+        addFloat(tc.x, tc.y - 34, '🏕️ 屯田大营', '#4ade80');
+      } else if (cid === 'panluan') {
+<!-- ... existing code ... -->
+      } else if (cid === 'ganrao') {
+        epTarget.buffs.ganrao = 8;
+        showWarTicker(`🌫️ ${fName}军对${FACTIONS[epTarget.id].name}军施放【通信干扰】！`);
+      }
+    }
+<!-- ... existing code ... -->
+      // 1. 玩家 EP、Buff 与抽牌更新
+      Object.values(game.players).forEach(p => {
+        if (!p.alive) return;
+        if (p.relocateCd > 0) p.relocateCd = Math.max(0, p.relocateCd - dt);
+        const myCities = game.cities.filter(c => c.owner === p.id);
+        if (myCities.length === 0) {
+          p.alive = false;
+          showWarTicker(`🏳️ ${FACTIONS[p.id].name}国覆灭！`);
+          if (p.id === localPlayerId && isOnline && !ui.spectating) {
+            document.getElementById('elimModal').classList.remove('hidden');
+          }
+          return;
+        }
+        const pb = getProvBonuses(p.id);
+        const underdog = isUnderdog(p.id);
+        // EP 随城池数平方根边际递减；拥有 4 级首都额外 +1.2 EP/s 帝国赋税
+        let epWeightSum = myCities.reduce((s, c) => s + TIER_SPEC[c.tier].epWeight, 0);
+        let epRate = (2.2 + Math.sqrt(epWeightSum) * 1.15) * (1 + pb.ep + (underdog ? 0.2 : 0));
+        if (hasCapital(p.id)) epRate += 1.2;
+        p.ep = Math.min(150, p.ep + epRate * dt);
+<!-- ... existing code ... -->
+          let buffMul = 1 + pb.prod + (c.hasTuntian ? 0.25 : 0);
+          if (p.buffs.dongyuan > 0) buffMul += 0.30;
+          if (p.buffs.beishuiBoost > 0) buffMul += 1.0;
+          else if (p.buffs.beishuiDebuff > 0) buffMul -= 0.50;
+          if (p.buffs.duanliang > 0) buffMul -= 0.40;
+          if (c.wenyiTimer > 0) buffMul -= 0.60;
+          const prod = 1.45 * TIER_SPEC[c.tier].prodMul * lvMul * diminish * Math.max(0.15, buffMul);
+          c.troops = Math.min(cap, c.troops + prod * dt);
+        }
+
+        // 汉代驰道保底留兵自动输兵 + 安全中转城自动接力
+        if (c.supplyTo != null) {
+          const dst = game.cities[c.supplyTo];
+          if (!dst || !isAlly(dst.owner, c.owner) || !ADJ[c.id].includes(c.supplyTo)) {
+            c.supplyTo = null;
+          } else if (c.underAttackTimer <= 0) {
+            const isSafeHub = ADJ[c.id].every(nid => isAlly(game.cities[nid].owner, c.owner));
+            const reserve = c.owner === 'shu' ? 15 : 20;
+            const threshold = isSafeHub ? reserve + 5 : reserve + 7;
+            if (c.troops >= threshold) {
+              c.supplyTimer += dt;
+              if (c.supplyTimer >= (isSafeHub ? 1.4 : 1.8)) {
+                c.supplyTimer = 0;
+                const send = Math.min(12, Math.max(6, Math.floor((c.troops - reserve) * 0.58)));
+                executeAction({ type: 'MARCH', playerId: c.owner, fromIds: [c.id], toId: c.supplyTo, ratio: send / c.troops, isRoad: true });
+              }
+            }
+          }
+        }
+      });
+<!-- ... existing code ... -->
+      checkVictory(dt);
+
+      // 7. 动态战鼓紧张度检测（首都遇袭 / 100+ 大会战 / 传檄而定倒计时）
+      const capUnderFire = game.cities.some(c => c.level === 4 && c.isCapital && c.underAttackTimer > 0);
+      const bigClash = game.soldiers.some(s => s.troops >= 100) || game.cities.some(c => c.underAttackTimer > 0 && c.troops >= 80);
+      const targetTension = (game.unifyCountdown || capUnderFire) ? 1.0 : bigClash ? 0.65 : 0;
+      SFX.setTension(SFX.tension + (targetTension - SFX.tension) * Math.min(1, dt * 2.2));
+    }
+<!-- ... existing code ... -->
+        tc.owner = s.owner;
+        tc.troops = remain;
+        tc.hasArrowTower = false;
+        tc.hasTuntian = false;
+        tc.supplyTo = null;
+        if (wasCap) tc.level = 3; // 4级首都沦陷降为3级，防攻占方拥有双首都
+        tc.isCapital = false;
+        cityBounce[tc.id] = 0.26;
+
+        // 首都沦陷 → 按驻军与敌距加权判定叛变/倒戈/动摇（告别纯随机挫败感）
+        if (wasCap && prevOwner) {
+          game.players[s.owner].stats.capitalsTaken++;
+          cam.shake = 14;
+          captureWaves.push({ x: tc.x, y: tc.y, r: 24, color: '#ef4444', alpha: 1 });
+          captureWaves.push({ x: tc.x, y: tc.y, r: 44, color: '#fbbf24', alpha: 0.95 });
+          SFX.play('capital');
+
+          const others = game.cities.filter(c => c.owner === prevOwner && c.id !== tc.id);
+          let defected = 0, rebelled = 0;
+          others.forEach(c => {
+            const nearEnemy = ADJ[c.id].some(nid => game.cities[nid].owner && !isAlly(game.cities[nid].owner, prevOwner));
+            const weak = c.troops < 35;
+            const heavySafe = c.troops >= 60 && !nearEnemy;
+            let defectP = heavySafe ? 0.03 : (weak ? 0.34 : 0.16) + (nearEnemy ? 0.14 : 0);
+            let rebelP  = heavySafe ? 0.05 : (weak ? 0.30 : 0.18) + (nearEnemy ? 0.06 : 0);
+            const roll = Math.random();
+            if (roll < defectP) {
+              c.owner = s.owner;
+              c.troops = Math.max(3, Math.floor(c.troops * 0.65));
+              c.supplyTo = null;
+              defected++;
+              captureWaves.push({ x: c.x, y: c.y, r: 16, color: '#c084fc', alpha: 0.95 });
+              addFloat(c.x, c.y - 34, '🏳️ 倒戈!', '#e879f9');
+            } else if (roll < defectP + rebelP) {
+              c.owner = null;
+              c.troops = Math.max(3, Math.floor(c.troops * 0.55));
+              c.supplyTo = null;
+              rebelled++;
+              spawnSparks(c.x, c.y, '#94a3b8', 8);
+              addFloat(c.x, c.y - 34, '🔥 叛变!', '#fb923c');
+            } else {
+              c.troops = Math.max(1, Math.floor(c.troops * 0.90));
+              c.chaosTimer = 4.0;
+              addFloat(c.x, c.y - 28, '💔 动摇', '#fca5a5');
+            }
+          });
+          game.cities.forEach(c => {
+            if (c.supplyTo != null && !isAlly(game.cities[c.supplyTo].owner, c.owner)) c.supplyTo = null;
+          });
+          showWarTicker(`👑 首都沦陷！【${FACTIONS[prevOwner].name}】都城【${tc.name}】失守，${defected}城倒戈、${rebelled}城叛变！`);
+        }
+<!-- ... existing code ... -->
+      // 3. 空白处或非己城 -> 锁定为地图惯性平移（顺便记录是否点中在途兵团，抬手时严格防误触召回）
+      hideCityBubble();
+      const hitS = game.soldiers.find(s => {
+        if (s.owner !== localPlayerId) return false;
+        const pt = getSoldierPos(s);
+        return Math.hypot(pt.x - w.x, pt.y - w.y) < 16 * invZ;
+      });
+      panStart = { x: e.clientX, y: e.clientY, nonOwnCityId: hit ? hit.city.id : null, soldierId: hitS ? hitS.id : null };
+      camStart = { x: cam.tx, y: cam.ty };
+      lastPanPt = { x: e.clientX, y: e.clientY }; lastPanTime = performance.now();
+      panMoved = false; cam.vx = 0; cam.vy = 0;
+    });
+<!-- ... existing code ... -->
+      if (ui.dragCities.length) {
+        const moveDist = ui.downScreenPt ? Math.hypot(e.clientX - ui.downScreenPt.x, e.clientY - ui.downScreenPt.y) : 99;
+        const tgt = ui.hoverTargetId != null ? game.cities[ui.hoverTargetId] : null;
+        if (moveDist < 16 && ui.downCityId != null) {
+          const now = performance.now(), cid = ui.downCityId;
+          if (ui.lastTapCityId === cid && now - ui.lastTapTime < 260) {
+            clearTimeout(ui.tapDebounceTimer);
+            dispatchAction({ type: 'RALLY', playerId: localPlayerId, cityId: cid, ratio: ui.ratio });
+            hideCityBubble(); ui.lastTapCityId = null;
+          } else {
+            ui.lastTapCityId = cid; ui.lastTapTime = now;
+            clearTimeout(ui.tapDebounceTimer);
+            ui.tapDebounceTimer = setTimeout(() => {
+              if (ui.lastTapCityId === cid) showCityBubble(cid);
+            }, 210);
+          }
+        } else if (tgt && ui.dragCities.length === 1 && isAlly(tgt.owner, localPlayerId) && tgt.id !== ui.downCityId && ui.supplyHoldTimer >= 0.55) {
+          dispatchAction({ type: 'LAY_ROAD', playerId: localPlayerId, fromId: ui.downCityId, toId: tgt.id });
+          hideCityBubble();
+        } else if (tgt && (tgt.id !== ui.downCityId || ui.dragCities.length > 1)) {
+          dispatchAction({ type: 'MARCH', playerId: localPlayerId, fromIds: [...ui.dragCities], toId: tgt.id, ratio: ui.ratio });
+          hideCityBubble();
+        }
+        ui.dragCities = []; ui.dragPt = null; ui.hoverTargetId = null; ui.supplyHoldTimer = 0; ui.downCityId = null;
+      } else if (panStart) {
+        const travel = Math.hypot(e.clientX - panStart.x, e.clientY - panStart.y);
+        if (!panMoved && travel < 8 && panStart.soldierId != null) {
+          dispatchAction({ type: 'RECALL', playerId: localPlayerId, soldierId: panStart.soldierId });
+        } else if (!panMoved && panStart.nonOwnCityId != null) {
+          const now = performance.now(), cid = panStart.nonOwnCityId;
+          if (ui.lastTapCityId === cid && now - ui.lastTapTime < 260) {
+            clearTimeout(ui.tapDebounceTimer);
+            dispatchAction({ type: 'RALLY', playerId: localPlayerId, cityId: cid, ratio: ui.ratio });
+            hideCityBubble(); ui.lastTapCityId = null;
+          } else {
+            ui.lastTapCityId = cid; ui.lastTapTime = now;
+            clearTimeout(ui.tapDebounceTimer);
+            ui.tapDebounceTimer = setTimeout(() => {
+              if (ui.lastTapCityId === cid && game.cities[cid].owner) showCityBubble(cid);
+            }, 210);
+          }
+        }
+        panStart = null;
+      }
+    });
+<!-- ... existing code ... -->
+      if (own) {
+        const p = game.players[localPlayerId];
+        const upBtn = document.getElementById('btnBubbleUpgrade');
+        if (c.level === 4) {
+          upBtn.textContent = '👑 首都'; upBtn.disabled = true;
+          upBtn.className = 'px-2.5 py-1 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 text-white font-black text-xs';
+        } else if (c.level === 3) {
+          if (hasCapital(localPlayerId)) {
+            if (p.relocateCd > 0) {
+              upBtn.textContent = `👑 迁都(${Math.ceil(p.relocateCd)}s)`; upBtn.disabled = true;
+              upBtn.className = 'px-2.5 py-1 rounded-xl bg-slate-700 text-slate-400 font-black text-xs';
+            } else {
+              upBtn.textContent = `👑 迁都(${getUpgradeCost(c)})`; upBtn.disabled = false;
+              upBtn.className = 'px-2.5 py-1 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-black text-xs active:scale-95 transition';
+            }
+          } else {
+            upBtn.textContent = `👑 立为首都(${getUpgradeCost(c)})`; upBtn.disabled = false;
+            upBtn.className = 'px-2.5 py-1 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 border border-amber-200 text-slate-950 font-black text-xs active:scale-95 transition';
+          }
+        } else {
+          upBtn.textContent = `⬆ 升${c.level+1}级(${getUpgradeCost(c)})`; upBtn.disabled = false;
+          upBtn.className = 'px-2.5 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs active:scale-95 transition';
+        }
+        const hasIncoming = game.cities.some(x => x.owner === localPlayerId && x.supplyTo === c.id);
+        document.getElementById('btnBubbleCutRoad').classList.toggle('hidden', c.supplyTo == null && !hasIncoming);
+        const eq = document.getElementById('bubbleEquipTag');
+        if (c.hasArrowTower || c.hasTuntian) {
+          eq.textContent = c.hasArrowTower ? '🏹箭楼' : '🏕️屯田';
+          eq.classList.remove('hidden');
+        } else eq.classList.add('hidden');
+      }
+      document.getElementById('cityBubble').classList.remove('hidden');
+      syncCityBubblePos();
+    }
+<!-- ... existing code ... -->
+      layer.innerHTML = offscreen.slice(0, 3).map(c => {
+        const pt = worldToScreen(c.x, c.y);
+        const cx = Math.max(24, Math.min(vw - 24, pt.x));
+        const cy = Math.max(60, Math.min(vh - 90, pt.y));
+        const isCap = c.level === 4 && c.isCapital;
+        const cls = isCap
+          ? 'pointer-events-auto fixed -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-400 to-rose-600 border-2 border-yellow-200 text-white text-xs font-black shadow-xl animate-bounce'
+          : 'pointer-events-auto fixed -translate-x-1/2 -translate-y-1/2 px-2 py-1 rounded-full bg-rose-600 text-white text-[11px] font-black shadow-lg animate-pulse';
+        const lbl = isCap ? `🚨 勤王·${c.name}` : `⚠️${c.name}`;
+        return `<button onclick="flyToCity(${c.id})" style="left:${cx}px;top:${cy}px" class="${cls}">${lbl}</button>`;
+      }).join('');
+    }
+<!-- ... existing code ... -->
+      const isWin = game.mode === '2v2' ? (`team_${game.players[localPlayerId].team}` === winnerKey) : (winnerKey === localPlayerId);
+      if (isWin && !isOnline) {
+        const stars = game.elapsed <= 240 ? 3 : game.elapsed <= 420 ? 2 : 1;
+        saveSeal(game.scenario, game.aiDiff, stars, Math.floor(game.elapsed));
+      }
+      document.getElementById('elimModal').classList.add('hidden');
+<!-- ... existing code ... -->
+    bindGroup('.scen-opt', 'scenario', renderCampaignSeals);
+    bindGroup('.fac-opt', 'faction');
+    bindGroup('.ai-opt', 'aiDiff', renderCampaignSeals);
+<!-- ... existing code ... -->
+    document.getElementById('btnPause').addEventListener('click', () => {
+      if (isOnline || !game || game.ended) return;
+      ui.paused = !ui.paused;
+      document.getElementById('btnPause').textContent = ui.paused ? '▶' : '⏸';
+      showToast(ui.paused ? '⏸ 游戏已暂停' : '▶ 继续征战');
+    });
+    document.getElementById('btnSpeed').addEventListener('click', () => {
+      if (isOnline || !game || game.ended) return;
+      ui.speedMul = ui.speedMul === 1 ? 2 : 1;
+      document.getElementById('btnSpeed').textContent = `${ui.speedMul}x`;
+      SFX.play('click');
+    });
+    document.getElementById('btnElimSpectate').addEventListener('click', () => {
+      ui.spectating = true;
+      document.getElementById('elimModal').classList.add('hidden');
+      document.getElementById('bottomHud').classList.add('hidden');
+      document.getElementById('spectateBanner').classList.remove('hidden');
+      hideCityBubble();
+    });
+    document.getElementById('btnElimLobby').addEventListener('click', () => {
+      document.getElementById('elimModal').classList.add('hidden');
+      document.getElementById('lobbyModal').classList.remove('hidden');
+    });
+<!-- ... existing code ... -->
+    // ✂️ 断线：短按断外发，长按(0.45s)或右键清除所有上游来线
+    let cutPressTimer = null, cutLongFired = false;
+    const btnCut = document.getElementById('btnBubbleCutRoad');
+    btnCut.addEventListener('pointerdown', (e) => {
+      if (e.button === 2) return;
+      cutLongFired = false;
+      cutPressTimer = setTimeout(() => {
+        cutLongFired = true;
+        if (ui.bubbleCityId != null) {
+          dispatchAction({ type: 'CUT_UPSTREAM', playerId: localPlayerId, cityId: ui.bubbleCityId });
+          hideCityBubble();
+        }
+      }, 450);
+    });
+    btnCut.addEventListener('pointerup', () => {
+      clearTimeout(cutPressTimer);
+      if (!cutLongFired && ui.bubbleCityId != null) {
+        dispatchAction({ type: 'CUT_ROAD', playerId: localPlayerId, fromId: ui.bubbleCityId });
+        hideCityBubble();
+      }
+    });
+    btnCut.addEventListener('pointerleave', () => clearTimeout(cutPressTimer));
+    btnCut.addEventListener('contextmenu', (e) => {
+      e.preventDefault(); clearTimeout(cutPressTimer);
+      if (ui.bubbleCityId != null) {
+        dispatchAction({ type: 'CUT_UPSTREAM', playerId: localPlayerId, cityId: ui.bubbleCityId });
+        hideCityBubble();
+      }
+    });
+<!-- ... existing code ... -->
+    function loop(now) {
+      const rawDt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      const dt = (!isOnline && ui.paused) ? 0 : rawDt * (isOnline ? 1 : ui.speedMul);
+
+      if (ui.dragCities.length === 1 && ui.hoverTargetId != null) ui.supplyHoldTimer += rawDt;
+      if (game && dt > 0 && (!isOnline || isHost)) updateGame(dt);
+
+      render(rawDt, now / 1000);
+<!-- ... existing code ... -->
+    window.onload = function () {
+      resize();
+      buildMapGeometry(MAP_53);
+      renderCampaignSeals();
+      requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>
